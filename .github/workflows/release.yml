@@ -1,0 +1,27 @@
+name: Publish installers
+# Installers are pushed in pieces under 100 MB (GitHub's file limit) on a branch named upload/v<version>.
+# This joins them, checks nothing was damaged on the way, and publishes them as the latest release.
+on:
+  push:
+    branches: ["upload/v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join and check
+        run: |
+          mkdir out
+          for first in parts/*.part-aa; do
+            name="$(basename "${first%.part-aa}")"
+            cat "parts/$name".part-* > "out/$name"
+          done
+          cd out && sha256sum -c ../SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME#upload/}"
+          gh release create "$tag" out/* SHA256SUMS --repo "$GITHUB_REPOSITORY" --target main --latest --title "Jimmi $tag" --notes "For Macs with an Apple chip (M1 or later), use the arm64 file. For Intel Macs, use x64."
