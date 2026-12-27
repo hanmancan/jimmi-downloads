@@ -24,4 +24,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_REF_NAME#upload/}"
-          gh release create "$tag" out/* SHA256SUMS --repo "$GITHUB_REPOSITORY" --target main --latest --title "Jimmi $tag" --notes "For Macs with an Apple chip (M1 or later), use the arm64 file. For Intel Macs, use x64."
+          gh release create "$tag" out/* SHA256SUMS --repo "$GITHUB_REPOSITORY" --target main --latest --title "Jimmi $tag" --notes "For Macs with an Apple chip (M1 or later), use the arm64 file. For Intel Macs, use the x64 dmg. For Windows 10 and 11, use the exe."
